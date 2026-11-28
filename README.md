@@ -41,7 +41,7 @@
 
 - **Node.js 26**（`.nvmrc`、CI 与 Vercel 的 `engines.node` 保持一致）
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start，Vercel 部署用 **Nitro**
 - **Tailwind CSS 4**
 - **zustand**（persist → `13th-desk-v1`）
 - 手写 SVG（GPA 图，不用图表库）
@@ -62,7 +62,7 @@ npm run dev:local
 
 先启用 Node 26；使用 fnm 时可运行 `fnm install`、`fnm use`，读取本仓库的 `.nvmrc`，无需替换其他项目的系统 Node。
 
-开发地址为 `http://127.0.0.1:8080`。`npm run dev` 和 `dev:local` 默认都只监听本机；只有预览沙盒（或显式执行 `npm run dev:network`）才监听所有接口，私人资料目录也不会经开发服务器提供。开发与构建都经过 `scripts/with-app-env.mjs`，读取 `.app-builder/app-env.json`，不要直接调用 Vite。当前配置关闭认证和业务数据库，无需为书桌功能创建 `.env`。
+开发地址为 `http://127.0.0.1:8080`。`npm run dev` 和 `dev:local` 默认都只监听本机；只有预览沙盒（或显式执行 `npm run dev:network`）才监听所有接口，私人资料目录也不会经开发服务器提供。开发与构建都经过 `scripts/with-app-env.mjs`，读取 `.app-builder/app-env.json`，不要直接调用 Vite。当前配置关闭认证（`VITE_AUTH_ENABLED=false`）和业务数据库，无需为书桌功能创建 `.env`。
 
 首次运行完整测试前，安装海报 PDF 二维码校验所需的 Chromium：
 
@@ -119,10 +119,11 @@ Vercel 的安装与构建命令通过 `scripts/vercel-npm.mjs` 启动 npm，移�
 
 ## 数据与说明
 
-- 书桌状态（语言、学段、笔记、课表、绩点行、收藏等）只存在**当前浏览器**，键名 **`13th-desk-v1`**。
-- **多标签页与存档保护**：同一浏览器的标签页可跟随本地保存变化，写入前尝试合并并行修改；仍可能存在编辑冲突，不提供跨设备同步。损坏或不支持的存档会阻止覆盖并给出提示。
+- 书桌状态（语言、学段、笔记、课表、绩点行、收藏等）只存在**当前浏览器**，键名 **`13th-desk-v1`**。导入前快照为 `13th-desk-v1:pre-import`，恢复副本前缀为 `13th-desk-v1:recovery:`；这些键名请勿改。
+- **多标签页与存档保护**：同一浏览器的标签页可跟随本地保存变化；在支持 Web Locks 的浏览器里，写入会在共享锁下完成读取、合并与保存。仍可能存在编辑冲突，不提供跨设备同步。损坏或不支持的存档会阻止覆盖并给出提示。
 - **偏好 Cookie**：第一方 `eugene-desk-prefs` 仅保存语言与学段的首屏提示，让服务端先显示对应界面；书桌内容仍以 `localStorage` 为准。
 - **备份与恢复**：侧栏「保存在当前浏览器」下方，以及页脚，可导出 / 导入本地数据。导出文件名为 `eugene-desk-backup-YYYY-MM-DD.json`，包含四个学段的完整书桌状态。换设备或清理浏览器缓存前，先导出一份备份；导入时会严格校验，坏文件不会改动现有数据，确认弹层会显示各学段待办与课程数量；确认导入前会自动下载 `eugene-desk-before-import-…json`，并把导入前快照写到独立键 `13th-desk-v1:pre-import`，刷新后仍可撤销（存储满时会提示并依赖已下载文件）。
+- **本地恢复副本**：可能丢数据时，浏览器会把被替换的内容另存到 `13th-desk-v1:recovery:` 前缀下（例如不支持 Web Locks 时的标签页冲突、导入替换了无法读取的存档、撤销导入时书桌已改过）。有副本时，可在「保存在当前浏览器」附近预览、下载、恢复或逐条删除（只有能读取的副本可以恢复）；没有副本时不显示。
 - **校历数据（每学期更新）**：大学日期在 `src/data/guide.ts` 与 `src/lib/calendar-meta.ts`（学期标签、`validThrough`、核对日期、官方链接）。K–12 日期目前只收录尤金 4J（`src/data/k12.ts`）；其他学区显示「参考校历」并链到该学区官网，不冒充 4J。换学期时改上述文件并更新核对日期。
 - **隐私与访问统计**：网站用 Vercel Web Analytics 做匿名访问统计，只记页面路径和访问次数这类汇总数字。统计不使用 Cookie，不收集姓名、邮箱等个人信息，也不往浏览器里存任何统计数据；不记录查询参数，不使用自定义事件。开发环境和预览 iframe 里不加载统计脚本。
 - **渠道入口**：`/card`、`/isa`、`/teacher`、`/eld`、`/poster` 都显示首页，统计里会分别计数，记下后地址栏换回 `/`。只认 `src/lib/channels.ts` 里列出的几个，加新渠道只要在那里加一行；其他路径照常返回 404。
@@ -168,7 +169,7 @@ Brand icons live in `public/brand/`; the favicon is `public/favicon.svg`, and sh
 
 - **Node.js 26** (`.nvmrc` / `engines.node`)
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start, with **Nitro** on Vercel
 - **Tailwind CSS 4**
 - **zustand** for persisted state (`13th-desk-v1`)
 - Hand-drawn SVG for the GPA chart (no chart library)
@@ -178,7 +179,7 @@ The visual system uses a cream paper background, navy ink, electric-blue accents
 
 ### Run locally
 
-Use **Node.js 26** from `.nvmrc`. `npm run dev` and `dev:local` bind to this computer only; only the preview sandbox (or an explicit `npm run dev:network`) listens on every interface, and private local folders are never served by the dev server. Authentication and the business database are disabled; no `.env` is needed for desk features.
+Use **Node.js 26** from `.nvmrc`. `npm run dev` and `dev:local` bind to this computer only; only the preview sandbox (or an explicit `npm run dev:network`) listens on every interface, and private local folders are never served by the dev server. Authentication and the business database are disabled (`VITE_AUTH_ENABLED=false`); no `.env` is needed for desk features.
 
 Install Chromium once for the full test suite (`npx playwright install chromium`). See the [shared command reference](#本地运行) and [script index](scripts/README.md).
 
@@ -193,8 +194,11 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Useful commands:
 
 ```bash
 npm test
+npm run test:desk
 npm run typecheck
 npm run lint
+npm run check:format
+npm run check:auth
 npm run build
 npm run preview
 ```
@@ -220,9 +224,10 @@ An older tab may request a dynamic asset that a new deployment no longer serves.
 ### Data notes
 
 - **Preference cookie:** `eugene-desk-prefs` mirrors only language and school level for the server-rendered first view; desk content stays in `localStorage`.
-- **Multiple tabs:** Tabs in the same browser follow local saves and attempt to merge concurrent changes. Editing conflicts are still possible; there is no cross-device sync. Damaged or unsupported saves are protected from overwrite.
-- Desk state—language, school level, notes, schedule, GPA rows, favorites, and similar settings—stays in the **current browser** under **`13th-desk-v1`**.
+- **Multiple tabs:** Tabs in the same browser follow local saves and attempt to merge concurrent changes. In browsers that support Web Locks, each write runs as a cross-tab transaction (read, merge, then save). Editing conflicts are still possible; there is no cross-device sync. Damaged or unsupported saves are protected from overwrite.
+- Desk state—language, school level, notes, schedule, GPA rows, favorites, and similar settings—stays in the **current browser** under **`13th-desk-v1`**. The pre-import snapshot uses `13th-desk-v1:pre-import`, and recovery copies use the `13th-desk-v1:recovery:` prefix. Do not rename these keys.
 - **Backup & restore:** Under “Stored in this browser” in the sidebar, and again in the footer, you can export or import local desk data. Exports download as `eugene-desk-backup-YYYY-MM-DD.json` and include all four school levels. Use this when moving to another device or before clearing browser cache. Imports are validated strictly—bad files leave your data untouched—show per-level counts for confirmation; before overwriting, the app downloads `eugene-desk-before-import-…json` and stores a pre-import snapshot under `13th-desk-v1:pre-import` so undo survives refresh (if storage is full, it says so and relies on the downloaded file).
+- **Local recovery copies:** When a save might otherwise be lost, the browser keeps a copy under the `13th-desk-v1:recovery:` prefix (for example a tab conflict without Web Locks, an import that replaced an unreadable save, or an undo-import after the desk had already changed). When copies exist, you can preview, download, restore, or delete them one at a time near “Stored in this browser”; restore works only if the copy can be read. The list is hidden when there are no copies.
 - **Calendar data (update each term):** University dates live in `src/data/guide.ts` plus term metadata in `src/lib/calendar-meta.ts` (label, `validThrough`, last-verified date, official link). K–12 date rows currently cover Eugene 4J only (`src/data/k12.ts`); other districts show “Reference calendar” and link to that district’s site without pretending the dates are theirs. When a term ends, the UI says so instead of going blank or stale.
 - **Privacy & page stats:** The site uses Vercel Web Analytics for anonymous, cookieless page statistics: aggregate counts per page path only. No names, emails, or other personal data are collected, nothing analytics-related is stored in the browser, query strings are not recorded, and there are no custom events. The script does not load in dev or inside a framed preview.
 - **Channel entry paths:** `/card`, `/isa`, `/teacher`, `/eld`, and `/poster` show the home page and are counted as separate paths, then the address bar switches to `/`. Only the slugs listed in `src/lib/channels.ts` work (add a channel with one line there); any other path is still a 404.
@@ -268,7 +273,7 @@ Los iconos de marca están en `public/brand/`; el favicon es `public/favicon.svg
 
 - **Node.js 26** (`.nvmrc` / `engines.node`)
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start, con **Nitro** en Vercel
 - **Tailwind CSS 4**
 - **zustand** para el estado persistente (`13th-desk-v1`)
 - SVG propio para el gráfico de GPA (sin librería de gráficos)
@@ -278,7 +283,7 @@ La imagen visual usa fondo de papel crema, tinta navy, acentos azul eléctrico, 
 
 ### Ejecutar en local
 
-Usa **Node.js 26** según `.nvmrc`. `npm run dev` y `dev:local` solo escuchan en este equipo; solo el entorno de vista previa (o `npm run dev:network`, de forma explícita) escucha en todas las interfaces, y el servidor de desarrollo nunca sirve carpetas privadas locales. No hace falta crear `.env` para el escritorio.
+Usa **Node.js 26** según `.nvmrc`. `npm run dev` y `dev:local` solo escuchan en este equipo; solo el entorno de vista previa (o `npm run dev:network`, de forma explícita) escucha en todas las interfaces, y el servidor de desarrollo nunca sirve carpetas privadas locales. La autenticación y la base de datos de negocio están desactivadas (`VITE_AUTH_ENABLED=false`). No hace falta crear `.env` para el escritorio.
 
 Instala Chromium una vez para las pruebas completas: `npx playwright install chromium`. Consulta los [comandos compartidos](#本地运行) y el [índice de scripts](scripts/README.md).
 
@@ -293,8 +298,11 @@ Abre [http://127.0.0.1:8080](http://127.0.0.1:8080). Comandos útiles:
 
 ```bash
 npm test
+npm run test:desk
 npm run typecheck
 npm run lint
+npm run check:format
+npm run check:auth
 npm run build
 npm run preview
 ```
@@ -318,9 +326,10 @@ Debes estar autenticado y vinculado al mismo proyecto de Vercel.
 ### Notas sobre los datos
 
 - **Cookie de preferencias:** `eugene-desk-prefs` solo refleja idioma y nivel para la primera vista del servidor; el contenido sigue en `localStorage`.
-- **Varias pestañas:** Siguen los guardados del mismo navegador e intentan combinar cambios simultáneos. Aún puede haber conflictos; no hay sincronización entre dispositivos. Los guardados dañados o incompatibles se protegen contra sobrescritura.
-- El estado del escritorio—idioma, nivel, notas, horario, filas de GPA, favoritos y ajustes similares—queda en el **navegador actual** bajo **`13th-desk-v1`**.
+- **Varias pestañas:** Siguen los guardados del mismo navegador e intentan combinar cambios simultáneos. En los navegadores con Web Locks, cada escritura se hace como una transacción entre pestañas (leer, combinar y guardar). Aún puede haber conflictos; no hay sincronización entre dispositivos. Los guardados dañados o incompatibles se protegen contra sobrescritura.
+- El estado del escritorio—idioma, nivel, notas, horario, filas de GPA, favoritos y ajustes similares—queda en el **navegador actual** bajo **`13th-desk-v1`**. La copia previa a la importación está en `13th-desk-v1:pre-import`, y las copias de recuperación usan el prefijo `13th-desk-v1:recovery:`. No cambies estos nombres.
 - **Copia y restauración:** Debajo de «Guardado en este navegador» en la barra lateral, y también en el pie de página, puedes exportar o importar los datos locales. El archivo se descarga como `eugene-desk-backup-YYYY-MM-DD.json` e incluye los cuatro niveles escolares. Úsalo al cambiar de dispositivo o antes de borrar la caché del navegador. La importación valida el archivo con rigor—si está dañado, no se cambia nada—, muestra conteos por nivel para confirmar; antes de sobrescribir, descarga `eugene-desk-before-import-…json` y guarda una copia previa en `13th-desk-v1:pre-import`, así que se puede deshacer incluso después de recargar (si el almacenamiento está lleno, lo avisa y queda el archivo descargado).
+- **Copias de recuperación locales:** Si un guardado podría perderse, el navegador lo conserva bajo el prefijo `13th-desk-v1:recovery:` (por ejemplo un conflicto entre pestañas sin Web Locks, una importación que sustituyó un guardado ilegible, o deshacer una importación cuando el escritorio ya había cambiado). Si hay copias, puedes previsualizarlas, descargarlas, restaurarlas o borrarlas una a una junto a «Guardado en este navegador»; solo se puede restaurar una copia legible. Si no hay copias, no se muestra nada.
 - **Privacidad y estadísticas:** El sitio usa Vercel Web Analytics para estadísticas anónimas y sin cookies: solo conteos agregados por ruta de página. No se recogen nombres, correos ni otros datos personales, no se guarda nada de estadísticas en el navegador, no se registran parámetros de consulta y no hay eventos personalizados. El script no se carga en desarrollo ni dentro de una vista previa enmarcada.
 - **Rutas de canal:** `/card`, `/isa`, `/teacher`, `/eld` y `/poster` muestran la página de inicio y se cuentan como rutas separadas; después la barra de direcciones cambia a `/`. Solo funcionan los nombres de `src/lib/channels.ts` (un canal nuevo es una línea ahí); cualquier otra ruta sigue dando 404.
 - **Carteles:** un juego por idioma en `public/posters/`, descargable una vez desplegado, p. ej. [https://eugene-desk.vercel.app/posters/eugene-desk-poster-es-letter.pdf](https://eugene-desk.vercel.app/posters/eugene-desk-poster-es-letter.pdf). Cada idioma tiene `-letter.pdf` (impresión US Letter), `-letter.png` (1632×2112 a 192 DPI, se imprime a 8,5×11 pulgadas) y `-story.png` (1080×1920 a 96 DPI); las dimensiones coinciden entre idiomas en cada formato. Códigos: `en`, `zh`, `es`, `ko`, `vi`, `ja`. El código QR abre el canal `/poster`. Los textos están en `scripts/posters/copy.mjs`; ejecuta `npm run posters` para regenerarlos en vez de editar los archivos.
@@ -366,7 +375,7 @@ Debes estar autenticado y vinculado al mismo proyecto de Vercel.
 
 - **Node.js 26** (`.nvmrc` / `engines.node`)
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start, Vercel 배포는 **Nitro**
 - **Tailwind CSS 4**
 - **zustand** (persist → `13th-desk-v1`)
 - 직접 그린 SVG (GPA 차트, 차트 라이브러리 없음)
@@ -376,7 +385,7 @@ Debes estar autenticado y vinculado al mismo proyecto de Vercel.
 
 ### 로컬 실행
 
-`.nvmrc`의 **Node.js 26**을 사용하세요. `npm run dev`와 `dev:local`은 이 컴퓨터에서만 접속할 수 있어요. 모든 인터페이스에서 듣는 건 프리뷰 환경(또는 명시적으로 실행한 `npm run dev:network`)뿐이고, 개발 서버는 로컬 개인 폴더를 제공하지 않아요. 데스크 기능에 `.env`는 필요 없습니다.
+`.nvmrc`의 **Node.js 26**을 사용하세요. `npm run dev`와 `dev:local`은 이 컴퓨터에서만 접속할 수 있어요. 모든 인터페이스에서 듣는 건 프리뷰 환경(또는 명시적으로 실행한 `npm run dev:network`)뿐이고, 개발 서버는 로컬 개인 폴더를 제공하지 않아요. 인증과 업무 데이터베이스는 꺼져 있어요(`VITE_AUTH_ENABLED=false`). 데스크 기능에 `.env`는 필요 없습니다.
 
 전체 테스트를 위해 Chromium을 한 번 설치하세요: `npx playwright install chromium`. [공통 명령](#本地运行)과 [스크립트 안내](scripts/README.md)를 참고하세요.
 
@@ -391,8 +400,11 @@ npm run dev:local
 
 ```bash
 npm test
+npm run test:desk
 npm run typecheck
 npm run lint
+npm run check:format
+npm run check:auth
 npm run build
 npm run preview
 ```
@@ -416,9 +428,10 @@ npx vercel --prod
 ### 데이터 안내
 
 - **환경설정 쿠키:** `eugene-desk-prefs`는 서버의 첫 화면을 위한 언어·학령만 담고, 데스크 내용은 `localStorage`에 남습니다.
-- **여러 탭:** 같은 브라우저의 저장 내용을 반영하고 동시 변경 병합을 시도합니다. 충돌은 여전히 가능하며 기기 간 동기화는 없습니다. 손상되거나 지원하지 않는 저장본은 덮어쓰지 않도록 보호합니다.
-- 데스크 상태(언어, 학령, 메모, 시간표, GPA 행, 즐겨찾기 등)는 **현재 브라우저**에만 있으며 키는 **`13th-desk-v1`** 입니다.
+- **여러 탭:** 같은 브라우저의 저장 내용을 반영하고 동시 변경 병합을 시도합니다. Web Locks를 지원하는 브라우저에서는 읽기·병합·저장이 탭 간 트랜잭션으로 이뤄집니다. 충돌은 여전히 가능하며 기기 간 동기화는 없습니다. 손상되거나 지원하지 않는 저장본은 덮어쓰지 않도록 보호합니다.
+- 데스크 상태(언어, 학령, 메모, 시간표, GPA 행, 즐겨찾기 등)는 **현재 브라우저**에만 있으며 키는 **`13th-desk-v1`** 입니다. 가져오기 전 스냅샷은 `13th-desk-v1:pre-import`, 복구 사본은 `13th-desk-v1:recovery:` 접두사를 쓰며, 이 키 이름은 바꾸지 마세요.
 - **백업 및 복원:** 사이드바의 「이 브라우저에 저장」 아래와 페이지 하단에서 로컬 데이터를 내보내거나 가져올 수 있습니다. 파일 이름은 `eugene-desk-backup-YYYY-MM-DD.json`이며 네 학령 단계의 데이터를 모두 포함합니다. 다른 기기로 옮기거나 브라우저 캐시를 지우기 전에 백업해 두세요. 가져오기는 엄격히 검사하며, 잘못된 파일은 기존 데이터를 건드리지 않습니다. 확인 전에 학령별 할 일·수업 수를 보여 줍니다. 덮어쓰기 전에 `eugene-desk-before-import-…json`을 자동으로 내려받고, 가져오기 전 스냅샷을 별도 키 `13th-desk-v1:pre-import`에 저장하므로 새로고침한 뒤에도 실행 취소할 수 있습니다(저장 공간이 가득 차면 알려 주고 내려받은 파일에 의존합니다).
+- **로컬 복구 사본:** 데이터가 손실될 수 있을 때 브라우저는 바뀌기 전 내용을 `13th-desk-v1:recovery:` 접두사 아래에 따로 보관합니다(예: Web Locks가 없을 때의 탭 충돌, 읽을 수 없는 저장본을 가져오기로 교체한 경우, 가져오기를 취소할 때 책상이 이미 바뀐 경우). 사본이 있으면 「이 브라우저에 저장」 근처에서 미리 보기, 내려받기, 복원 또는 하나씩 삭제할 수 있고, 읽을 수 있는 사본만 복원할 수 있습니다. 사본이 없으면 이 항목은 보이지 않습니다.
 - **개인정보와 방문 통계:** Vercel Web Analytics로 쿠키 없는 익명 방문 통계를 냅니다. 페이지 경로별 합계만 기록하며 이름·이메일 등 개인정보는 수집하지 않고, 브라우저에 통계 데이터를 저장하지 않으며, 쿼리 문자열과 사용자 정의 이벤트도 기록하지 않습니다. 개발 환경과 프리뷰 iframe에서는 스크립트를 불러오지 않습니다.
 - **채널 입구:** `/card`, `/isa`, `/teacher`, `/eld`, `/poster`는 홈 화면을 보여 주고 통계에서 각각 따로 집계되며, 그다음 주소창이 `/`로 바뀝니다. `src/lib/channels.ts`에 있는 이름만 동작하고(새 채널은 거기에 한 줄 추가), 그 밖의 경로는 그대로 404입니다.
 - **포스터:** 언어마다 한 세트씩 `public/posters/`에 있고, 배포 후 바로 내려받을 수 있습니다. 예: [https://eugene-desk.vercel.app/posters/eugene-desk-poster-ko-letter.pdf](https://eugene-desk.vercel.app/posters/eugene-desk-poster-ko-letter.pdf). 언어마다 `-letter.pdf`(US Letter 인쇄용), `-letter.png`(1632×2112, 192 DPI, 8.5×11인치 인쇄), `-story.png`(1080×1920, 96 DPI 휴대폰/SNS용) 세 파일이 있으며, 형식별 크기는 모든 언어에서 같습니다. 언어 코드는 `en`, `zh`, `es`, `ko`, `vi`, `ja`입니다. QR 코드는 `/poster` 채널로 연결됩니다. 문구는 `scripts/posters/copy.mjs`에 있으며, 결과 파일을 직접 고치지 말고 `npm run posters`로 다시 만듭니다.
@@ -464,7 +477,7 @@ Biểu tượng thương hiệu ở `public/brand/`; favicon là `public/favicon
 
 - **Node.js 26** (`.nvmrc` / `engines.node`)
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start, triển khai Vercel bằng **Nitro**
 - **Tailwind CSS 4**
 - **zustand** (persist → `13th-desk-v1`)
 - SVG tự vẽ (biểu đồ GPA, không dùng thư viện biểu đồ)
@@ -474,7 +487,7 @@ Giao diện dùng nền giấy kem, mực navy, điểm nhấn xanh điện, cù
 
 ### Chạy trên máy
 
-Dùng **Node.js 26** theo `.nvmrc`. `npm run dev` và `dev:local` chỉ lắng nghe trên máy này; chỉ môi trường xem trước (hoặc khi chạy rõ ràng `npm run dev:network`) mới lắng nghe trên mọi giao diện, và máy chủ phát triển không bao giờ phục vụ các thư mục riêng tư cục bộ. Bàn học không cần tệp `.env`.
+Dùng **Node.js 26** theo `.nvmrc`. `npm run dev` và `dev:local` chỉ lắng nghe trên máy này; chỉ môi trường xem trước (hoặc khi chạy rõ ràng `npm run dev:network`) mới lắng nghe trên mọi giao diện, và máy chủ phát triển không bao giờ phục vụ các thư mục riêng tư cục bộ. Xác thực và cơ sở dữ liệu nghiệp vụ đang tắt (`VITE_AUTH_ENABLED=false`). Bàn học không cần tệp `.env`.
 
 Cài Chromium một lần cho bộ kiểm thử đầy đủ: `npx playwright install chromium`. Xem [lệnh dùng chung](#本地运行) và [chỉ mục script](scripts/README.md).
 
@@ -489,8 +502,11 @@ Mở [http://127.0.0.1:8080](http://127.0.0.1:8080). Lệnh hay dùng:
 
 ```bash
 npm test
+npm run test:desk
 npm run typecheck
 npm run lint
+npm run check:format
+npm run check:auth
 npm run build
 npm run preview
 ```
@@ -514,9 +530,10 @@ Bạn cần đã đăng nhập và liên kết cùng một dự án Vercel.
 ### Ghi chú dữ liệu
 
 - **Cookie tùy chọn:** `eugene-desk-prefs` chỉ ghi ngôn ngữ và cấp học để dựng màn hình đầu tiên từ máy chủ; nội dung bàn học vẫn ở `localStorage`.
-- **Nhiều thẻ:** Các thẻ cùng trình duyệt theo dõi bản lưu và thử hợp nhất thay đổi đồng thời. Vẫn có thể xung đột; không đồng bộ giữa thiết bị. Bản lưu hỏng hoặc không được hỗ trợ được bảo vệ khỏi ghi đè.
-- Trạng thái bàn học—ngôn ngữ, cấp, ghi chú, thời khóa biểu, dòng GPA, yêu thích…—chỉ nằm trong **trình duyệt hiện tại** với khóa **`13th-desk-v1`**.
+- **Nhiều thẻ:** Các thẻ cùng trình duyệt theo dõi bản lưu và thử hợp nhất thay đổi đồng thời. Trên trình duyệt có Web Locks, mỗi lần ghi là một giao dịch giữa các thẻ (đọc, hợp nhất, rồi lưu). Vẫn có thể xung đột; không đồng bộ giữa thiết bị. Bản lưu hỏng hoặc không được hỗ trợ được bảo vệ khỏi ghi đè.
+- Trạng thái bàn học—ngôn ngữ, cấp, ghi chú, thời khóa biểu, dòng GPA, yêu thích…—chỉ nằm trong **trình duyệt hiện tại** với khóa **`13th-desk-v1`**. Bản chụp trước khi nhập nằm ở `13th-desk-v1:pre-import`, bản sao khôi phục dùng tiền tố `13th-desk-v1:recovery:`. Đừng đổi các tên khóa này.
 - **Sao lưu và khôi phục:** Ngay dưới 「Lưu trong trình duyệt này」 trên thanh bên, và ở chân trang, bạn có thể xuất hoặc nhập dữ liệu cục bộ. Tệp tải về tên `eugene-desk-backup-YYYY-MM-DD.json`, gồm đủ bốn bậc học. Hãy xuất trước khi chuyển máy hoặc xóa bộ nhớ đệm trình duyệt. Nhập vào được kiểm tra nghiêm ngặt—tệp hỏng không đụng tới dữ liệu hiện có—hiển thị số việc/lớp theo từng bậc để xác nhận; trước khi ghi đè, ứng dụng tự tải `eugene-desk-before-import-…json` và lưu bản chụp trước khi nhập vào khóa riêng `13th-desk-v1:pre-import`, nên vẫn hoàn tác được sau khi tải lại trang (nếu bộ nhớ đầy, sẽ báo và dựa vào tệp đã tải).
+- **Bản sao khôi phục cục bộ:** Khi dữ liệu có thể bị mất, trình duyệt giữ bản bị thay thế dưới tiền tố `13th-desk-v1:recovery:` (ví dụ xung đột thẻ khi không có Web Locks, bản nhập thay thế bản lưu không đọc được, hoặc hoàn tác nhập khi bàn học đã đổi). Khi có bản sao, bạn có thể xem trước, tải xuống, khôi phục hoặc xóa từng bản gần 「Lưu trong trình duyệt này」; chỉ khôi phục được bản đọc được. Không có bản sao thì mục này ẩn đi.
 - **Quyền riêng tư và thống kê:** Trang dùng Vercel Web Analytics để thống kê ẩn danh, không cookie: chỉ đếm tổng theo đường dẫn trang. Không thu thập tên, email hay dữ liệu cá nhân, không lưu dữ liệu thống kê trong trình duyệt, không ghi tham số truy vấn và không có sự kiện tùy chỉnh. Script không tải trong môi trường dev hay trong khung xem trước.
 - **Đường dẫn kênh:** `/card`, `/isa`, `/teacher`, `/eld` và `/poster` hiện trang chủ và được đếm riêng, sau đó thanh địa chỉ đổi về `/`. Chỉ các tên trong `src/lib/channels.ts` hoạt động (thêm kênh chỉ cần một dòng ở đó); đường dẫn khác vẫn trả 404.
 - **Áp phích:** mỗi ngôn ngữ một bộ trong `public/posters/`, tải được sau khi triển khai, ví dụ [https://eugene-desk.vercel.app/posters/eugene-desk-poster-vi-letter.pdf](https://eugene-desk.vercel.app/posters/eugene-desk-poster-vi-letter.pdf). Mỗi ngôn ngữ có `-letter.pdf` (in khổ US Letter), `-letter.png` (1632×2112 ở 192 DPI, in đúng 8,5×11 inch) và `-story.png` (1080×1920 ở 96 DPI); kích thước của mỗi định dạng giống nhau ở mọi ngôn ngữ. Mã ngôn ngữ: `en`, `zh`, `es`, `ko`, `vi`, `ja`. Mã QR mở kênh `/poster`. Nội dung nằm trong `scripts/posters/copy.mjs`; chạy `npm run posters` để tạo lại, không sửa tay các tệp đầu ra.
@@ -562,7 +579,7 @@ Bạn cần đã đăng nhập và liên kết cùng một dự án Vercel.
 
 - **Node.js 26** (`.nvmrc` / `engines.node`)
 - **Vite** + **React 19**
-- **TanStack** Router / Start
+- **TanStack** Router / Start（Vercel へのデプロイは **Nitro**）
 - **Tailwind CSS 4**
 - **zustand**（persist → `13th-desk-v1`）
 - 手書き SVG（GPA チャート、グラフライブラリなし）
@@ -572,7 +589,7 @@ Bạn cần đã đăng nhập và liên kết cùng một dự án Vercel.
 
 ### ローカル実行
 
-`.nvmrc` の **Node.js 26** を使います。`npm run dev` と `dev:local` はこの端末からのみ接続できます。すべてのインターフェースで待ち受けるのはプレビュー環境（または明示的に実行した `npm run dev:network`）だけで、開発サーバーはローカルの個人フォルダーを配信しません。デスク機能に `.env` は不要です。
+`.nvmrc` の **Node.js 26** を使います。`npm run dev` と `dev:local` はこの端末からのみ接続できます。すべてのインターフェースで待ち受けるのはプレビュー環境（または明示的に実行した `npm run dev:network`）だけで、開発サーバーはローカルの個人フォルダーを配信しません。認証と業務データベースは無効です（`VITE_AUTH_ENABLED=false`）。デスク機能に `.env` は不要です。
 
 全テスト用にChromiumを一度インストールします：`npx playwright install chromium`。[共通コマンド](#本地运行)と[スクリプト一覧](scripts/README.md)も参照してください。
 
@@ -587,8 +604,11 @@ npm run dev:local
 
 ```bash
 npm test
+npm run test:desk
 npm run typecheck
 npm run lint
+npm run check:format
+npm run check:auth
 npm run build
 npm run preview
 ```
@@ -612,9 +632,10 @@ npx vercel --prod
 ### データについて
 
 - **設定Cookie:** `eugene-desk-prefs` はサーバーの初期表示用に言語と段階だけを保持します。デスクの内容は `localStorage` が管理します。
-- **複数タブ:** 同じブラウザ内の保存を反映し、同時変更のマージを試みます。編集の競合はあり得ます。端末間の同期はありません。破損・非対応の保存データは上書きから保護します。
-- デスクの状態（言語、学年段階、メモ、時間割、GPA 行、お気に入りなど）は **現在のブラウザのみ** にあり、キーは **`13th-desk-v1`** です。
+- **複数タブ:** 同じブラウザ内の保存を反映し、同時変更のマージを試みます。Web Locks 対応ブラウザでは、読み取り・マージ・保存がタブ間のトランザクションとして行われます。編集の競合はあり得ます。端末間の同期はありません。破損・非対応の保存データは上書きから保護します。
+- デスクの状態（言語、学年段階、メモ、時間割、GPA 行、お気に入りなど）は **現在のブラウザのみ** にあり、キーは **`13th-desk-v1`** です。取り込み前のスナップショットは `13th-desk-v1:pre-import`、復元コピーは `13th-desk-v1:recovery:` 接頭辞です。これらのキー名は変えないでください。
 - **バックアップと復元:** サイドバーの「このブラウザに保存」の下、およびページフッターから、ローカルデータを書き出したり取り込んだりできます。ファイル名は `eugene-desk-backup-YYYY-MM-DD.json` で、4つの学校区分すべての状態を含みます。端末を変える前やブラウザのキャッシュを消す前に書き出してください。取り込みは厳格に検証し、壊れたファイルでは既存データを変えません。確認画面で区分ごとのやること・授業数を示します。上書き前に `eugene-desk-before-import-…json` を自動でダウンロードし、取り込み前のスナップショットを別キー `13th-desk-v1:pre-import` に保存するので、再読み込み後も元に戻せます（保存容量が足りない場合はその旨を表示し、ダウンロード済みファイルを頼りにします）。
+- **ローカル復元コピー:** データが失われそうなとき、ブラウザは置き換わる内容を `13th-desk-v1:recovery:` 接頭辞の下に残します（例: Web Locks 非対応時のタブ競合、読み取れない保存を取り込みで置き換えた場合、取り込みを取り消す時点でデスクが既に変わっていた場合）。コピーがあるときは「このブラウザに保存」の近くでプレビュー、ダウンロード、復元、または1件ずつ削除できます。復元できるのは読み取れるコピーだけです。コピーがなければこの項目は表示されません。
 - **プライバシーとアクセス統計:** Vercel Web Analytics で Cookie を使わない匿名のアクセス統計を取っています。ページのパスごとの合計数だけを記録し、名前やメールなどの個人情報は集めず、統計データをブラウザに保存せず、クエリ文字列やカスタムイベントも記録しません。開発環境とプレビューの iframe ではスクリプトを読み込みません。
 - **チャネル入口:** `/card`、`/isa`、`/teacher`、`/eld`、`/poster` はホーム画面を表示し、統計では別々に数えられ、その後アドレスバーは `/` に戻ります。`src/lib/channels.ts` に載っている名前だけが有効で（新しいチャネルはそこに1行追加）、それ以外のパスは今まで通り 404 です。
 - **ポスター:** 言語ごとに1セットを `public/posters/` に置き、公開後はそのままダウンロードできます。例: [https://eugene-desk.vercel.app/posters/eugene-desk-poster-ja-letter.pdf](https://eugene-desk.vercel.app/posters/eugene-desk-poster-ja-letter.pdf)。各言語に `-letter.pdf`（US Letter 印刷用）、`-letter.png`（1632×2112、192 DPI、8.5×11インチ印刷）、`-story.png`（1080×1920、96 DPI スマホ・SNS 用）の3ファイルがあり、形式ごとの寸法は全言語で統一されています。言語コードは `en`、`zh`、`es`、`ko`、`vi`、`ja` です。QR コードは `/poster` チャネルを開きます。文言は `scripts/posters/copy.mjs` にあり、出力ファイルは手で直さず `npm run posters` で作り直します。
