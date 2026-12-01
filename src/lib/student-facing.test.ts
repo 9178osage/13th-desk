@@ -12,6 +12,8 @@ import { deadlines as uniDeadlines } from "../data/guide.ts";
 import { deadlinesFor } from "../data/k12.ts";
 import { places, savedPlacesFor } from "../data/places.ts";
 import { targetGpaEstimate, targetOutlook } from "./gpa.ts";
+import { targetGpaScaleNote, weightedScaleHint } from "./gpa-scale-note.ts";
+import { LANGS } from "./text.ts";
 import { weatherFailureShown } from "./forecast-age.ts";
 
 const clock = (ymd: string, minutes = 12 * 60) => ({ ymd, minutes });
@@ -227,5 +229,112 @@ test("a weighted prior GPA picks the 0-5 scale even before its credits are fille
     false,
   );
   const page = readFileSync(join(import.meta.dirname, "../routes/gpa.tsx"), "utf8");
-  assert.match(page, /estimate\.weighted && priorWeightedH != null && priorCreditH == null/);
+  assert.match(page, /targetGpaScaleNote\(lang,/);
+});
+
+test("the 0-5 scale hint names the reason that actually applies", () => {
+  assert.equal(
+    weightedScaleHint({ hasBoost: true, priorWeighted: false, priorCredits: false }),
+    "courses",
+  );
+  assert.equal(
+    weightedScaleHint({ hasBoost: false, priorWeighted: true, priorCredits: false }),
+    "prior-no-credits",
+  );
+  assert.equal(
+    weightedScaleHint({ hasBoost: false, priorWeighted: true, priorCredits: true }),
+    "prior-with-credits",
+  );
+  assert.equal(
+    weightedScaleHint({ hasBoost: true, priorWeighted: true, priorCredits: false }),
+    "both-no-credits",
+  );
+  assert.equal(
+    weightedScaleHint({ hasBoost: true, priorWeighted: true, priorCredits: true }),
+    "both-with-credits",
+  );
+  assert.equal(
+    weightedScaleHint({ hasBoost: false, priorWeighted: false, priorCredits: true }),
+    null,
+  );
+
+  const langs = LANGS.map((item) => item.id);
+  const courses = { weighted: true, hasBoost: true, priorWeighted: false, priorCredits: false };
+  const priorOpen = { weighted: true, hasBoost: false, priorWeighted: true, priorCredits: false };
+  const priorIn = { weighted: true, hasBoost: false, priorWeighted: true, priorCredits: true };
+  const bothOpen = { weighted: true, hasBoost: true, priorWeighted: true, priorCredits: false };
+  const bothIn = { weighted: true, hasBoost: true, priorWeighted: true, priorCredits: true };
+  const unweighted = { weighted: false, hasBoost: true, priorWeighted: true, priorCredits: true };
+
+  // Chinese is the reported wording; the other five languages keep the same distinctions.
+  assert.equal(
+    targetGpaScaleNote("zh", courses),
+    "按加权 GPA（0–5）估算，因为当前课程含 AP、IB 或 College Now。",
+  );
+  assert.equal(
+    targetGpaScaleNote("zh", priorOpen),
+    "按加权 GPA（0–5）估算。填写历史加权 GPA 对应的学分后，才会计入。",
+  );
+  assert.equal(
+    targetGpaScaleNote("zh", priorIn),
+    "按加权 GPA（0–5）估算，包含已填的历史加权 GPA 和学分。",
+  );
+  assert.equal(
+    targetGpaScaleNote("zh", bothOpen),
+    "按加权 GPA（0–5）估算，因为当前课程含 AP、IB 或 College Now。填写历史加权 GPA 对应的学分后，才会计入。",
+  );
+  assert.equal(
+    targetGpaScaleNote("zh", bothIn),
+    "按加权 GPA（0–5）估算，因为当前课程含 AP、IB 或 College Now，并已计入历史加权 GPA 和学分。",
+  );
+  assert.equal(
+    targetGpaScaleNote("zh", unweighted),
+    "按未加权 GPA（0–4）估算，不混用历史加权 GPA。",
+  );
+
+  for (const lang of langs) {
+    const courseNote = targetGpaScaleNote(lang, courses);
+    const priorOpenNote = targetGpaScaleNote(lang, priorOpen);
+    const priorInNote = targetGpaScaleNote(lang, priorIn);
+    const bothOpenNote = targetGpaScaleNote(lang, bothOpen);
+    const bothInNote = targetGpaScaleNote(lang, bothIn);
+    assert.match(courseNote, /AP/);
+    assert.doesNotMatch(
+      courseNote,
+      /prior|历史|previo|이전|trước đây|過去/,
+      `${lang}: courses-only hint must not mention a prior GPA`,
+    );
+    assert.match(priorOpenNote, /0–5|0-5/);
+    assert.doesNotMatch(
+      priorOpenNote,
+      /AP/,
+      `${lang}: prior-only hint must not cite current AP courses`,
+    );
+    assert.notEqual(
+      priorOpenNote,
+      priorInNote,
+      `${lang}: filling credits changes the prior-only hint`,
+    );
+    assert.match(bothOpenNote, /AP/);
+    assert.ok(bothOpenNote.includes(courseNote) || bothOpenNote.length > courseNote.length);
+    assert.notEqual(
+      bothOpenNote,
+      bothInNote,
+      `${lang}: filling credits changes the both-reasons hint`,
+    );
+    assert.match(bothInNote, /AP/);
+    assert.equal(targetGpaScaleNote(lang, unweighted).length > 0, true);
+    // Every language has its own string, not a fall-back to English (except English itself).
+    if (lang !== "en") {
+      assert.notEqual(courseNote, targetGpaScaleNote("en", courses), `${lang} courses copy`);
+      assert.notEqual(
+        priorOpenNote,
+        targetGpaScaleNote("en", priorOpen),
+        `${lang} prior-open copy`,
+      );
+      assert.notEqual(priorInNote, targetGpaScaleNote("en", priorIn), `${lang} prior-in copy`);
+      assert.notEqual(bothOpenNote, targetGpaScaleNote("en", bothOpen), `${lang} both-open copy`);
+      assert.notEqual(bothInNote, targetGpaScaleNote("en", bothIn), `${lang} both-in copy`);
+    }
+  }
 });

@@ -27,6 +27,7 @@ import type { GradeRow } from "@/lib/store";
 import { useDesk, useLang } from "@/lib/store";
 import { useDeskReplaced } from "@/lib/desk-replaced";
 import { deskText as c, type DeskCopyKey } from "@/lib/desk-copy";
+import { targetGpaScaleNote } from "@/lib/gpa-scale-note";
 import { tr, type Copy, type Lang } from "@/lib/text";
 
 // The chart only downloads once there is something to chart.
@@ -363,32 +364,12 @@ function GpaPage() {
           />
           {level === "high" && (
             <p className="mb-3 text-sm text-muted">
-              {estimate.weighted && priorWeightedH != null && priorCreditH == null
-                ? tr(lang, {
-                    en: "Estimate uses weighted GPA (0–5). Add the credits behind your prior weighted GPA to count it.",
-                    zh: "按加权 GPA（0–5）估算。填写历史加权 GPA 对应的学分后，才会计入。",
-                    es: "Estimación con GPA ponderado (0–5). Añade los créditos de tu GPA ponderado previo para incluirlo.",
-                    ko: "가중 GPA(0–5)로 계산해요. 이전 가중 GPA에 해당하는 학점을 적으면 반영돼요.",
-                    vi: "Ước tính theo GPA có hệ số (0–5). Hãy điền tín chỉ của GPA có hệ số trước đây để tính vào.",
-                    ja: "加重GPA（0–5）で計算します。過去の加重GPAに対応する単位を入力すると反映されます。",
-                  })
-                : estimate.weighted
-                  ? tr(lang, {
-                      en: "Estimate uses weighted GPA (0–5), including your prior weighted GPA and credits.",
-                      zh: "按加权 GPA（0–5）估算，包含已填的历史加权 GPA 和学分。",
-                      es: "Estimación con GPA ponderado (0–5), incluidos el GPA previo y sus créditos.",
-                      ko: "이전 가중 GPA와 학점을 포함해 가중 GPA(0–5)로 계산해요.",
-                      vi: "Ước tính theo GPA có hệ số (0–5), gồm GPA và tín chỉ trước đây.",
-                      ja: "過去の加重GPAと単位を含め、加重GPA（0–5）で計算します。",
-                    })
-                  : tr(lang, {
-                      en: "Estimate uses unweighted GPA (0–4). Prior weighted GPA is not mixed into this scale.",
-                      zh: "按未加权 GPA（0–4）估算，不混用历史加权 GPA。",
-                      es: "Estimación con GPA no ponderado (0–4), sin mezclar el GPA ponderado previo.",
-                      ko: "비가중 GPA(0–4)로 계산하며 이전 가중 GPA를 섞지 않아요.",
-                      vi: "Ước tính theo GPA không hệ số (0–4), không trộn GPA có hệ số trước đây.",
-                      ja: "非加重GPA（0–4）で計算し、過去の加重GPAは混在させません。",
-                    })}
+              {targetGpaScaleNote(lang, {
+                weighted: estimate.weighted,
+                hasBoost: rows.some((row) => row.boost),
+                priorWeighted: priorWeightedH != null,
+                priorCredits: priorCreditH != null,
+              })}
             </p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">

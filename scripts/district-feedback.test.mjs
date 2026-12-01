@@ -416,6 +416,7 @@ function gpaFixture(count = 0) {
       ["Button", "Card", "EmptyState", "Input", "SectionHeader", "Stat"].map((key) => [key, key]),
     ),
     "@/lib/gpa": gpa,
+    "@/lib/gpa-scale-note": load("src/lib/gpa-scale-note.ts", { "./text.ts": { tr } }),
     "@/lib/row-ref": rowRef,
     "@/lib/site": load("src/lib/site.ts"),
     "@/lib/store": { useLang: () => lang, useDesk: (select) => select(state) },
