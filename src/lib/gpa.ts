@@ -204,14 +204,16 @@ export function targetGpaEstimate(
   nextCredits: string,
 ): { weighted: boolean; ceiling: number; needed: number | null; met: boolean } {
   // Scale order: a filled-in unweighted GPA is an explicit choice and wins; otherwise a
-  // weighted history selects the weighted scale; otherwise a lone AP/IB course does, because
-  // the result card is already averaging it on the 0-5 scale and the estimator must not cap
-  // the target at 4.0 behind it. `prior.credits` may be null with no history, so the current
-  // rows stand in as the credit basis there.
+  // weighted history selects the weighted scale, whether or not its credits are filled in
+  // (the scale is the user's choice, the credits only decide if the history can be counted);
+  // otherwise a lone AP/IB course does, because the result card is already averaging it on
+  // the 0-5 scale and the estimator must not cap the target at 4.0 behind it. Prior GPA is
+  // folded into the average only when `prior.credits` is valid; with none, the current rows
+  // stand in as the credit basis.
   const weighted =
     level === "high" &&
     prior.gpa == null &&
-    (prior.weighted != null ? prior.credits != null : rows.some((row) => row.boost));
+    (prior.weighted != null || rows.some((row) => row.boost));
   const ceiling = level === "uni" ? 4.3 : weighted ? 5 : 4;
   const targetH = parseGpaInput(target, Math.round(ceiling * 100));
   const addCredits = parseCredits(nextCredits, 1000);

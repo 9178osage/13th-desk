@@ -188,3 +188,44 @@ test("P2-06: meeting the target now still shows what the next credits need", () 
   assert.match(page, /whatIfMet && whatIfHint != null/);
   assert.match(page, /targetOutlook\(estimate\) === "keep-any"/);
 });
+
+test("a weighted prior GPA picks the 0-5 scale even before its credits are filled in", () => {
+  const rows = [{ grade: "A" as const, credits: 1, boost: false }];
+  // Target 4.50 is above the unweighted ceiling; it used to be capped at 4 with needed = null.
+  const noCredits = targetGpaEstimate(
+    "high",
+    rows,
+    { gpa: null, weighted: 480, credits: null },
+    "4.50",
+    "1",
+  );
+  assert.equal(noCredits.weighted, true);
+  assert.equal(noCredits.ceiling, 5);
+  // The prior GPA is not counted without credits: only the current A (4.0) is averaged.
+  assert.equal(noCredits.met, false);
+  assert.equal(noCredits.needed, 5);
+  // With no current classes and no prior credits there is nothing to average yet.
+  assert.equal(
+    targetGpaEstimate("high", [], { gpa: null, weighted: 480, credits: null }, "4.50", "1").needed,
+    null,
+  );
+  // The normal case (weighted GPA plus credits) still folds the history in.
+  assert.deepEqual(
+    targetGpaEstimate("high", rows, { gpa: null, weighted: 480, credits: 1000 }, "4.50", "1"),
+    { weighted: true, ceiling: 5, needed: 2, met: true },
+  );
+  // An entered unweighted GPA still wins over a weighted one, credits or not.
+  assert.equal(
+    targetGpaEstimate("high", rows, { gpa: 350, weighted: 480, credits: null }, "3.50", "1")
+      .weighted,
+    false,
+  );
+  // Other levels never use the weighted scale.
+  assert.equal(
+    targetGpaEstimate("mid", rows, { gpa: null, weighted: 480, credits: null }, "3.50", "1")
+      .weighted,
+    false,
+  );
+  const page = readFileSync(join(import.meta.dirname, "../routes/gpa.tsx"), "utf8");
+  assert.match(page, /estimate\.weighted && priorWeightedH != null && priorCreditH == null/);
+});
