@@ -11,7 +11,7 @@ import { buildIcs } from "./ics.ts";
 import { deadlines as uniDeadlines } from "../data/guide.ts";
 import { deadlinesFor } from "../data/k12.ts";
 import { places, savedPlacesFor } from "../data/places.ts";
-import { targetGpaEstimate, targetOutlook } from "./gpa.ts";
+import { formatGpa, formatNeededGpa, targetGpaEstimate, targetOutlook } from "./gpa.ts";
 import { targetGpaScaleNote, weightedScaleHint } from "./gpa-scale-note.ts";
 import { LANGS } from "./text.ts";
 import { weatherFailureShown } from "./forecast-age.ts";
@@ -337,4 +337,47 @@ test("the 0-5 scale hint names the reason that actually applies", () => {
       assert.notEqual(bothInNote, targetGpaScaleNote("en", bothIn), `${lang} both-in copy`);
     }
   }
+});
+
+test("displayed needed GPA rounds up to two decimals so threshold judgements match the number shown", () => {
+  // Out-of-reach by < 0.005: prior 21 credits at 3.90, target 3.92 over 5 next credits -> needed = 4.004.
+  const over = targetGpaEstimate(
+    "high",
+    [],
+    { gpa: 390, weighted: null, credits: 2100 },
+    "3.92",
+    "5",
+  );
+  assert.equal(over.met, false);
+  assert.equal(over.ceiling, 4);
+  assert.equal(over.needed, 4.004);
+  assert.equal(targetOutlook(over), "out-of-reach");
+  assert.equal(formatNeededGpa(over.needed!), "4.01");
+
+  // Already met with 0 < needed < 0.005: prior 20.5 credits at 3.98, target 3.20 over 5 next credits -> needed = 0.002.
+  const tiny = targetGpaEstimate(
+    "high",
+    [],
+    { gpa: 398, weighted: null, credits: 2050 },
+    "3.20",
+    "5",
+  );
+  assert.equal(tiny.met, true);
+  assert.equal(tiny.needed, 0.002);
+  assert.equal(targetOutlook(tiny), "keep-min");
+  assert.equal(formatNeededGpa(tiny.needed!), "0.01");
+
+  // Exact hundredths must not bump up due to IEEE-754 noise (e.g. 1.14 * 100 === 114.00000000000001).
+  for (let k = 0; k <= 500; k += 1) {
+    assert.equal(formatNeededGpa(k / 100), formatGpa(k), `exact hundredth ${k / 100}`);
+  }
+  assert.equal(formatNeededGpa(-0.5), "0.00");
+  assert.equal(formatNeededGpa(Number.NaN), "0.00");
+  assert.equal(formatNeededGpa(Number.POSITIVE_INFINITY), "0.00");
+  assert.equal(formatNeededGpa(4.301), "4.31");
+  assert.equal(formatNeededGpa(5.001), "5.01");
+
+  const page = readFileSync(join(import.meta.dirname, "../routes/gpa.tsx"), "utf8");
+  assert.match(page, /formatNeededGpa\(whatIfHint\)/);
+  assert.doesNotMatch(page, /whatIfHint\.toFixed\(/);
 });

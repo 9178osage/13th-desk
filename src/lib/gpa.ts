@@ -195,6 +195,18 @@ export function formatGpa(gpaHundredths: number): string {
   return `${Math.floor(n / 100)}.${String(n % 100).padStart(2, "0")}`;
 }
 
+/**
+ * Format a minimum required GPA ("at least about …") rounded up to two decimal
+ * places, so a value just above a threshold (e.g. 4.004 > 4.00, or 0.002 > 0)
+ * never renders as 4.00 beside "out of reach" or 0.00 beside "at least".
+ * Subtracting 1e-9 before ceil avoids IEEE-754 noise on exact hundredths
+ * (such as 1.14 * 100 === 114.00000000000001) bumping 1.14 to 1.15.
+ */
+export function formatNeededGpa(needed: number): string {
+  if (!Number.isFinite(needed) || needed <= 0) return "0.00";
+  return formatGpa(Math.ceil(needed * 100 - 1e-9));
+}
+
 /** Select the historical scale independently of whether current classes exist. */
 export function targetGpaEstimate(
   level: Level,

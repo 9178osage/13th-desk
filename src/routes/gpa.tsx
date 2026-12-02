@@ -13,6 +13,7 @@ import {
   defaultCredits,
   formatCredits,
   formatGpa,
+  formatNeededGpa,
   listGpa,
   parseCredits,
   parseGpaInput,
@@ -432,7 +433,7 @@ function GpaPage() {
                     ja: "今後の単位を終えても目標以上を保つには、その単位で少なくとも約",
                   })}{" "}
                   <span className="font-display text-xl text-moss tabular-nums">
-                    {whatIfHint.toFixed(2)}
+                    {formatNeededGpa(whatIfHint)}
                   </span>{" "}
                   {tr(lang, { en: "GPA on those credits (estimate).", zh: "（估算）。" })}
                 </p>
@@ -445,7 +446,7 @@ function GpaPage() {
                 zh: "若要达到目标，后续课程的平均绩点需要约为",
               })}{" "}
               <span className="font-display text-xl text-moss tabular-nums">
-                {whatIfHint.toFixed(2)}
+                {formatNeededGpa(whatIfHint)}
               </span>{" "}
               {tr(lang, { en: "GPA on those credits (estimate).", zh: "（估算）。" })}
               {whatIfHint > whatIfCeiling && (
