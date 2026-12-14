@@ -53,9 +53,17 @@
 
 ## 本地运行
 
+macOS 上建议把仓库放在 iCloud 同步范围外的 `~/Developer/eugene-desk`，避免桌面同步产生冲突副本。首次克隆时运行下面两行。
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+已有仓库从下面的 `cd` 开始。迁移时请保留已有的 `.env.local` 和 `.vercel/project.json`。`npm ci` 可重建 `node_modules/`，`npm run build` 可重建 `.vercel/output/`。
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -78,6 +86,7 @@ npx playwright install chromium
 | `npm run check:format`                             | 仅检查格式                                                |
 | `npm run build`                                    | 生产构建与迁移入口；未配置数据库时跳过迁移                |
 | `npm run preview`                                  | 在本机预览最新构建产物（127.0.0.1:8081）                  |
+| `npm run smoke:routes`                             | 保持预览运行，在另一终端检查五个页面的桌面和手机布局      |
 | `npm run preview:restart` / `npm run preview:stop` | Linux 预览沙盒的构建产物服务管理                          |
 | `npm run check:links`                              | 检查网站业务数据中的外部链接                              |
 | `npm run check:auth`                               | 比对开发环境与生产构建的认证配置                          |
@@ -93,7 +102,7 @@ npx playwright install chromium
 
 GitHub [Verification 检查](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml)在每次 push、PR 和手动触发时执行完整测试、依赖审计（`npm audit --audit-level=low`）、类型检查、ESLint 和生产构建，并核对产物的 Node 运行时与 `pdx1` 区域。每次运行记录实际检出的提交、Node/npm 版本、锁文件摘要，以及逐项成功／失败／跳过结果。失败也会上传日志；新推送不会取消旧推送的检查。
 
-运行详情页提供 `verification-提交SHA-尝试次数` 日志下载包，申请保留 90 天（受仓库保留策略限制），不属于永久档案。PR 默认检查合并后的测试提交，准确 SHA 见 `source.txt`。未包含网站页面的真机／浏览器验收，现有 Vercel 自动部署仍独立运行，不代表测试通过后才发布。
+运行详情页提供 `verification-提交SHA-尝试次数` 日志下载包，申请保留 90 天（受仓库保留策略限制），不属于永久档案。PR 默认检查合并后的测试提交，准确 SHA 见 `source.txt`。构建后，CI 运行 `npm run smoke:routes`，用 Chromium 在桌面和手机视口下逐一打开五个页面。真机验收另行进行，Vercel 独立部署。
 
 已连接 **Vercel** 项目 `eugene-desk`，推送到 GitHub `main` 会自动部署到：
 
@@ -183,9 +192,17 @@ Use **Node.js 26** from `.nvmrc`. `npm run dev` and `dev:local` bind to this com
 
 Install Chromium once for the full test suite (`npx playwright install chromium`). See the [shared command reference](#本地运行) and [script index](scripts/README.md).
 
+On macOS, keep the checkout at `~/Developer/eugene-desk`, outside iCloud Drive, to avoid sync conflicts. Run these two commands for a fresh clone.
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+For an existing checkout, start at `cd` below. When moving it, keep `.env.local` and `.vercel/project.json` if present. Use `npm ci` to recreate `node_modules/` and `npm run build` to recreate `.vercel/output/`.
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -205,7 +222,7 @@ npm run preview
 
 ### Deploy
 
-The [Verification workflow](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) runs full tests, dependency audit, type checking, lint, and production build on every push / PR. It preserves per-commit logs; Vercel deploys independently. Verify both for the same commit after publishing. [Deployment and CI details](docs/DEPLOY-CI.md).
+The [Verification workflow](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) runs full tests, dependency audit, type checking, lint, and production build on every push / PR. After the build, `npm run smoke:routes` checks all five pages in Chromium at desktop and mobile viewport sizes. CI keeps logs for each commit. Vercel deploys independently. Verify both for the same commit after publishing. [Deployment and CI details](docs/DEPLOY-CI.md).
 
 The `eugene-desk` project is connected to **Vercel**. Every push to the GitHub `main` branch deploys automatically to:
 
@@ -287,9 +304,17 @@ Usa **Node.js 26** según `.nvmrc`. `npm run dev` y `dev:local` solo escuchan en
 
 Instala Chromium una vez para las pruebas completas: `npx playwright install chromium`. Consulta los [comandos compartidos](#本地运行) y el [índice de scripts](scripts/README.md).
 
+En macOS, guarda el repositorio en `~/Developer/eugene-desk`, fuera de iCloud Drive, para evitar conflictos de sincronización. Ejecuta estas dos órdenes solo la primera vez que lo clones.
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+Si ya tienes el repositorio, empieza por el `cd` de abajo. Al moverlo, conserva `.env.local` y `.vercel/project.json` si existen. Puedes regenerar `node_modules/` con `npm ci` y `.vercel/output/` con `npm run build`.
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -309,7 +334,7 @@ npm run preview
 
 ### Despliegue
 
-[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) ejecuta pruebas completas, auditoría de dependencias, tipos, lint y compilación en cada push / PR. Vercel se despliega por separado: verifica ambos para el mismo commit. [Despliegue y CI](docs/DEPLOY-CI.md).
+[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) ejecuta pruebas completas, auditoría de dependencias, tipos, lint y compilación en cada push / PR. Tras la compilación, `npm run smoke:routes` comprueba las cinco páginas en Chromium con tamaños de pantalla de escritorio y móvil. Vercel despliega por separado. Verifica ambos resultados para el mismo commit. [Despliegue y CI](docs/DEPLOY-CI.md).
 
 El proyecto `eugene-desk` está conectado a **Vercel**. Cada push a la rama `main` de GitHub se publica automáticamente en:
 
@@ -389,9 +414,17 @@ Debes estar autenticado y vinculado al mismo proyecto de Vercel.
 
 전체 테스트를 위해 Chromium을 한 번 설치하세요: `npx playwright install chromium`. [공통 명령](#本地运行)과 [스크립트 안내](scripts/README.md)를 참고하세요.
 
+macOS에서는 동기화 충돌을 피하려면 iCloud Drive 밖의 `~/Developer/eugene-desk`에 저장소를 두세요. 처음 복제할 때만 다음 두 명령을 실행하세요.
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+이미 저장소가 있다면 아래 `cd`부터 시작하세요. 저장소를 옮길 때는 기존 `.env.local`과 `.vercel/project.json`도 함께 옮기세요. `node_modules/`는 `npm ci`로, `.vercel/output/`은 `npm run build`로 다시 만들 수 있어요.
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -411,7 +444,7 @@ npm run preview
 
 ### 배포
 
-[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml)은 push / PR마다 전체 테스트, 의존성 검사, 타입, lint, 프로덕션 빌드를 실행합니다. Vercel 배포는 별도로 진행되므로 같은 커밋의 두 결과를 모두 확인합니다. [배포와 CI](docs/DEPLOY-CI.md).
+[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml)은 push / PR마다 전체 테스트, 의존성 검사, 타입, lint, 프로덕션 빌드를 실행합니다. 빌드 후 `npm run smoke:routes`로 Chromium에서 데스크톱과 모바일 화면 크기로 다섯 페이지를 검사합니다. Vercel 배포는 별도로 진행되므로 같은 커밋의 두 결과를 모두 확인합니다. [배포와 CI](docs/DEPLOY-CI.md).
 
 `eugene-desk` 프로젝트가 **Vercel**에 연결되어 있습니다. GitHub `main`에 푸시하면 자동으로 배포됩니다:
 
@@ -491,9 +524,17 @@ Dùng **Node.js 26** theo `.nvmrc`. `npm run dev` và `dev:local` chỉ lắng n
 
 Cài Chromium một lần cho bộ kiểm thử đầy đủ: `npx playwright install chromium`. Xem [lệnh dùng chung](#本地运行) và [chỉ mục script](scripts/README.md).
 
+Trên macOS, hãy đặt kho mã ở `~/Developer/eugene-desk`, ngoài iCloud Drive, để tránh xung đột khi đồng bộ. Chỉ chạy hai lệnh sau khi sao chép kho lần đầu.
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+Nếu đã có kho mã, hãy bắt đầu từ lệnh `cd` bên dưới. Khi di chuyển kho, hãy giữ lại `.env.local` và `.vercel/project.json` nếu có. Dùng `npm ci` để tạo lại `node_modules/` và `npm run build` để tạo lại `.vercel/output/`.
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -513,7 +554,7 @@ npm run preview
 
 ### Triển khai
 
-[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) chạy kiểm thử đầy đủ, kiểm tra bảo mật phụ thuộc, kiểu, lint và bản dựng trong mỗi push / PR. Vercel triển khai riêng; cần kiểm tra cả hai cho cùng một commit. [Triển khai và CI](docs/DEPLOY-CI.md).
+[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) chạy kiểm thử đầy đủ, kiểm tra bảo mật phụ thuộc, kiểu, lint và bản dựng trong mỗi push / PR. Sau khi dựng, `npm run smoke:routes` kiểm tra cả năm trang trong Chromium ở kích thước màn hình máy tính và điện thoại. Vercel triển khai riêng. Hãy kiểm tra cả hai kết quả cho cùng một commit. [Triển khai và CI](docs/DEPLOY-CI.md).
 
 Dự án `eugene-desk` đã nối với **Vercel**. Mỗi lần đẩy lên nhánh `main` trên GitHub sẽ tự triển khai tới:
 
@@ -593,9 +634,17 @@ Bạn cần đã đăng nhập và liên kết cùng một dự án Vercel.
 
 全テスト用にChromiumを一度インストールします：`npx playwright install chromium`。[共通コマンド](#本地运行)と[スクリプト一覧](scripts/README.md)も参照してください。
 
+macOS では同期の競合を避けるため、iCloud Drive の対象外にある `~/Developer/eugene-desk` にリポジトリを置きます。初めてクローンするときだけ、次の 2 行を実行します。
+
 ```bash
-git clone https://github.com/9178osage/13th-desk.git
-cd 13th-desk
+mkdir -p ~/Developer
+git clone https://github.com/9178osage/13th-desk.git ~/Developer/eugene-desk
+```
+
+すでにクローン済みなら、下の `cd` から始めます。移動するときは、既存の `.env.local` と `.vercel/project.json` も一緒に移してください。`node_modules/` は `npm ci` で、`.vercel/output/` は `npm run build` で再生成できます。
+
+```bash
+cd ~/Developer/eugene-desk
 npm ci --include=dev --ignore-scripts
 npm run dev:local
 ```
@@ -615,7 +664,7 @@ npm run preview
 
 ### デプロイ
 
-[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) はpush / PRごとに全テスト、依存関係の監査、型検査、lint、本番ビルドを実行します。Vercelは独立してデプロイするため、同じコミットの両方の結果を確認します。[デプロイとCI](docs/DEPLOY-CI.md)。
+[Verification](https://github.com/9178osage/13th-desk/actions/workflows/verification.yml) はpush / PRごとに全テスト、依存関係の監査、型検査、lint、本番ビルドを実行します。ビルド後に `npm run smoke:routes` を実行し、Chromium で 5 ページをデスクトップ幅とモバイル幅の両方で確認します。Vercel は独立してデプロイするため、同じコミットの両方の結果を確認します。[デプロイとCI](docs/DEPLOY-CI.md)。
 
 `eugene-desk` プロジェクトは **Vercel** に接続済みです。GitHub の `main` への push で自動デプロイされます：
 
