@@ -14,7 +14,8 @@ import {
 const root = join(import.meta.dirname, "..");
 
 test("a personal checkout listens on loopback; the sandbox and an explicit opt-in on all interfaces", () => {
-  assert.equal(devHost({}, "/Users/zihaoma/Desktop/Eugene Student Web"), "127.0.0.1");
+  assert.equal(devHost({}, "/Users/me/Desktop/Eugene Student Web"), "127.0.0.1");
+  assert.equal(devHost({}, "/Users/me/Developer/eugene-desk"), "127.0.0.1");
   assert.equal(devHost({}, "/workspace/ed-fix"), "127.0.0.1");
   assert.equal(devHost({}, "/workspace"), "0.0.0.0", "App Builder live preview (AGENTS.md §0)");
   assert.equal(devHost({}, "/workspace/"), "0.0.0.0");
