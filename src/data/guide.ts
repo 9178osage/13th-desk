@@ -1,4 +1,5 @@
 import type { Copy } from "@/lib/text";
+import { MY_UO } from "./quick-links.ts";
 
 export type Bilingual = Copy;
 
@@ -14,6 +15,12 @@ export type Deadline = {
   time?: string;
   title: Bilingual;
   detail: Bilingual;
+  source?: { href: string; label: Bilingual };
+};
+
+const finalExamSchedule = {
+  href: "https://registrar.uoregon.edu/dates-deadlines/final-exams",
+  label: { en: "Final exam schedule", zh: "教务处考试表" },
 };
 
 export const deadlines: Deadline[] = [
@@ -32,8 +39,8 @@ export const deadlines: Deadline[] = [
     ymd: "2026-10-03",
     title: { en: "Drop with no W", zh: "退课不记 W" },
     detail: {
-      en: "Last day to drop in DuckWeb with no W on the transcript. The registrar also posts refund rules for full withdrawals — read them there, not here.",
-      zh: "在 DuckWeb 退课且成绩单不记 W 的截止日期。如需退掉本学期全部课程，请到教务处网站确认退款规定。",
+      en: "Last day to drop a class in MyUO without a W on your transcript. For a full withdrawal, check the registrar’s refund policy.",
+      zh: "在 MyUO 退课且成绩单不记 W 的最后一天。如需退掉本学期全部课程，请到教务处网站确认退款规定。",
     },
   },
   {
@@ -72,11 +79,12 @@ export const deadlines: Deadline[] = [
   },
   {
     id: "finals",
+    source: finalExamSchedule,
     ymd: "2026-12-07",
     title: { en: "Finals begin", zh: "期末开始" },
     detail: {
-      en: "Exams run December 7–11. The exam clock often does not match the lecture. Check DuckWeb.",
-      zh: "考试从 12 月 7 日到 11 日。考试时间经常和上课时间不一样，去 DuckWeb 核对。",
+      en: "Fall finals run December 7–11. Check the registrar’s exam schedule, then confirm each exam time in your course syllabus.",
+      zh: "秋季期末考试为 12 月 7 日至 11 日。请先查教务处考试表，再对照各门课的课程大纲确认考试时间。",
     },
   },
   {
@@ -135,11 +143,12 @@ export const deadlines: Deadline[] = [
   },
   {
     id: "w-finals",
+    source: finalExamSchedule,
     ymd: "2027-03-15",
     title: { en: "Finals begin", zh: "期末开始" },
     detail: {
-      en: "Winter exams run March 15–19. Check DuckWeb for each exam time.",
-      zh: "冬季学期考试是 3 月 15 日到 19 日，每门考试时间去 DuckWeb 核对。",
+      en: "Winter finals run March 15–19. Check the registrar’s exam schedule, then confirm each exam time in your course syllabus.",
+      zh: "冬季期末考试为 3 月 15 日至 19 日。请先查教务处考试表，再对照各门课的课程大纲确认考试时间。",
     },
   },
   {
@@ -181,11 +190,12 @@ export const deadlines: Deadline[] = [
   },
   {
     id: "s-finals",
+    source: finalExamSchedule,
     ymd: "2027-06-07",
     title: { en: "Finals begin", zh: "期末开始" },
     detail: {
-      en: "Spring exams run June 7–11. Check DuckWeb for each exam time.",
-      zh: "春季学期考试是 6 月 7 日到 11 日，每门考试时间去 DuckWeb 核对。",
+      en: "Spring finals run June 7–11. Check the registrar’s exam schedule, then confirm each exam time in your course syllabus.",
+      zh: "春季期末考试为 6 月 7 日至 11 日。请先查教务处考试表，再对照各门课的课程大纲确认考试时间。",
     },
   },
   {
@@ -391,11 +401,10 @@ export const helpLinks: { href: string; label: Bilingual; note: Bilingual }[] = 
     note: { en: "Dates, deadlines, transcripts.", zh: "日期、截止日期、成绩单。" },
   },
   {
-    href: "https://duckweb.uoregon.edu/",
-    label: { en: "DuckWeb", zh: "DuckWeb" },
+    ...MY_UO,
     note: {
-      en: "The records portal students still call by this name.",
-      zh: "学生现在还叫它 DuckWeb。",
+      en: "Register for classes and check your grades.",
+      zh: "选课、查询成绩。",
     },
   },
   {

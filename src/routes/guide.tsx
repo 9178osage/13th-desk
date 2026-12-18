@@ -150,8 +150,24 @@ function UniGuide() {
                     )}
                   </p>
                   <div>
-                    <p className={cn("font-medium", past ? "text-muted" : "text-ink")}>
+                    <p
+                      className={cn(
+                        "flex flex-wrap items-center gap-x-3 font-medium",
+                        past ? "text-muted" : "text-ink",
+                      )}
+                    >
                       {tr(lang, item.title)}
+                      {item.source && (
+                        <a
+                          href={item.source.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-6 items-center gap-1 text-sm text-moss underline"
+                        >
+                          {tr(lang, item.source.label)}
+                          <ExternalLink className="size-4" aria-hidden />
+                        </a>
+                      )}
                     </p>
                     <p className="text-sm text-muted">{tr(lang, item.detail)}</p>
                   </div>

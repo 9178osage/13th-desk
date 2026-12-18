@@ -4,25 +4,19 @@ import type { DistrictId } from "./districts.ts";
 
 export type QuickLink = { id: string; href: string; label: Copy };
 
-// Official sites only; every URL was checked with curl on 2026-10-14.
+export const MY_UO = {
+  href: "https://my.uoregon.edu/",
+  label: { en: "MyUO", zh: "MyUO", es: "MyUO", ko: "MyUO", vi: "MyUO", ja: "MyUO" },
+};
+
+// Official sites only.
 const UNI: QuickLink[] = [
   {
     id: "canvas",
     href: "https://canvas.uoregon.edu/",
     label: { en: "Canvas", zh: "Canvas", es: "Canvas", ko: "Canvas", vi: "Canvas", ja: "Canvas" },
   },
-  {
-    id: "duckweb",
-    href: "https://duckweb.uoregon.edu/",
-    label: {
-      en: "DuckWeb",
-      zh: "DuckWeb",
-      es: "DuckWeb",
-      ko: "DuckWeb",
-      vi: "DuckWeb",
-      ja: "DuckWeb",
-    },
-  },
+  { id: "myuo", ...MY_UO },
   {
     id: "knight-hours",
     // /hours (from the spec) is a 404; this is the library's own Knight hours page.

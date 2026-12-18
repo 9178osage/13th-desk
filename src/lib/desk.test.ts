@@ -55,7 +55,7 @@ import {
   termExpiredByValidThrough,
   UO_VALID_THROUGH,
 } from "./calendar-meta.ts";
-import { deadlines as uniDeadlines } from "../data/guide.ts";
+import { deadlines as uniDeadlines, helpLinks } from "../data/guide.ts";
 import { chartTicks } from "./chart-ticks.ts";
 import { isDeskReplacedStorageEvent } from "./desk-replaced.ts";
 import {
@@ -1513,6 +1513,23 @@ test("weather one-liners reuse existing es/ko/vi/ja pack entries", () => {
   assert.equal(skyAdvice("cloud", "uni"), null);
   assert.equal(skyAdvice("clear", "uni")?.en, "If this holds, the quad is actually usable.");
   assert.equal(skyAdvice("rain", "mid")?.en, "Grab a jacket. Don't stand in the rain.");
+});
+
+test("UO registration and grades use MyUO, while finals link to the registrar", () => {
+  for (const links of [quickLinks("uni", null), helpLinks]) {
+    const portal = links.find((link) => link.label.en === "MyUO");
+    assert.equal(portal?.href, "https://my.uoregon.edu/");
+  }
+  for (const id of ["finals", "w-finals", "s-finals"]) {
+    const exam = uniDeadlines.find((item) => item.id === id);
+    assert.ok(exam, id);
+    assert.equal(
+      exam.source?.href,
+      "https://registrar.uoregon.edu/dates-deadlines/final-exams",
+      id,
+    );
+    assert.match(exam.detail.en, /syllabus/i);
+  }
 });
 
 test("quick links follow level and district, https only", () => {
